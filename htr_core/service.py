@@ -107,27 +107,92 @@ class HTRService:
             logger.warning(f"Preprocessing failed: {e}, using original image")
             return img, "none"
 
-    async def _detect(self, text: str) -> Dict[str, float]:
-        """Language detection via the langdetect (fastText) service: {code: confidence}."""
+    @staticmethod
+    def _validate_detections(raw: Any) -> Dict[str, float]:
+        """Keep only sane {ISO-639-1 code: confidence 0..1} entries."""
+        detections: Dict[str, float] = {}
+        if not isinstance(raw, dict):
+            return detections
+        for lang_code, confidence in raw.items():
+            if not isinstance(lang_code, str) or not lang_code.isalpha() or len(lang_code) > 10:
+                continue
+            if isinstance(confidence, (int, float)) and 0 <= float(confidence) <= 1:
+                detections[lang_code] = float(confidence)
+        return detections
+
+    @staticmethod
+    def _attribute_methods(detections: Dict[str, float],
+                           detailed: Dict[str, Any]) -> Dict[str, str]:
+        """
+        Attribute each detection to the engine that produced it:
+        "fasttext", "py3langid", or "fasttext+py3langid" when both engines
+        predicted the language (the strongest detections).
+        """
+        engines = detailed.get("engines") or {}
+        confirmed = detailed.get("confirmed_by_both") or {}
+        fasttext_langs = {c for c in (engines.get("fasttext") or {}) if isinstance(c, str)}
+        langid_langs = {c for c in (engines.get("py3langid") or {}) if isinstance(c, str)}
+
+        methods: Dict[str, str] = {}
+        for lang in detections:
+            if lang in confirmed:
+                methods[lang] = "fasttext+py3langid"
+            elif lang in fasttext_langs:
+                methods[lang] = "fasttext"
+            elif lang in langid_langs:
+                methods[lang] = "py3langid"
+            else:
+                methods[lang] = "unknown"
+        return methods
+
+    async def _detect(self, text: str) -> Tuple[Dict[str, float], Dict[str, str]]:
+        """
+        Language detection via the langdetect service.
+
+        Returns (detections, methods):
+          detections: {code: confidence} sorted by confidence descending
+          methods:    {code: engine} where engine is "fasttext", "py3langid"
+                      or "fasttext+py3langid" (confirmed by both engines).
+                      Empty map when only the legacy endpoint (plain
+                      {code: confidence}) responded.
+        """
         if not self.http or not text or not text.strip():
-            return {}
+            return {}, {}
         try:
-            response = await self.http.post(self.langdetect_url, json={"text": text[:10000]}, timeout=30.0)
+            # Preferred: detailed endpoint with per-engine attribution
+            response = await self.http.post(
+                f"{self.langdetect_url}/detailed",
+                json={"text": text[:10000]},
+                timeout=30.0,
+            )
+            response.raise_for_status()
+            result = response.json()
+            if not isinstance(result, dict) or "detections" not in result:
+                raise ValueError(f"unexpected payload type: {type(result)}")
+            detections = self._validate_detections(result.get("detections"))
+            methods = self._attribute_methods(detections, result)
+            return dict(sorted(detections.items(), key=lambda x: x[1], reverse=True)), methods
+        except Exception as detailed_error:
+            # Graceful degradation: old langdetect image without /detailed
+            logger.warning(
+                f"Detailed language detection unavailable ({detailed_error}); "
+                f"falling back to legacy endpoint"
+            )
+        # Legacy fallback: plain {code: confidence}, engine attribution unknown
+        try:
+            response = await self.http.post(
+                self.langdetect_url, json={"text": text[:10000]}, timeout=30.0
+            )
             response.raise_for_status()
             result = response.json()
             if not isinstance(result, dict):
                 logger.warning(f"Language detection returned non-dict: {type(result)}")
-                return {}
-            detections = {}
-            for lang_code, confidence in result.items():
-                if not isinstance(lang_code, str) or not lang_code.isalpha() or len(lang_code) > 10:
-                    continue
-                if isinstance(confidence, (int, float)) and 0 <= float(confidence) <= 1:
-                    detections[lang_code] = float(confidence)
-            return dict(sorted(detections.items(), key=lambda x: x[1], reverse=True))
+                return {}, {}
+            detections = self._validate_detections(result)
+            return dict(sorted(detections.items(), key=lambda x: x[1], reverse=True)), {}
         except Exception as e:
             logger.warning(f"Language detection failed: {e}")
-            return {}
+            return {}, {}
 
     # ------------------------------------------------------------------
     # Inference
@@ -272,9 +337,10 @@ class HTRService:
             page = await self._run_nafrec(inference_img, language, mode, cyrillic)
             full_text = page.text
 
-            # Language: fastText langdetect service (with confidences); nafrec's
-            # own py3langid result (no confidence) is the fallback.
-            lang_detections = await self._detect(full_text)
+            # Language: langdetect service (fastText + py3langid, with confidences
+            # and per-engine attribution); nafrec's own py3langid result (no
+            # confidence) is the fallback.
+            lang_detections, lang_methods = await self._detect(full_text)
             detected_lang = next(iter(lang_detections), None) or page.language
 
             text_id = await self.db.save_htr_results(
@@ -287,7 +353,8 @@ class HTRService:
                 inference_mode=mode,
             )
             if lang_detections:
-                await self.db.save_detected_languages(text_id, lang_detections, "fasttext")
+                await self.db.save_detected_languages(
+                    text_id, lang_detections, detection_methods=lang_methods)
 
             boxed_img = await asyncio.to_thread(
                 generate_visualization, inference_img, page.lines, page.regions)
@@ -333,6 +400,7 @@ class HTRService:
                 "preprocessing_enabled": preprocess_method != "none",
                 "preprocessing_method": preprocess_method,
                 "detected_languages": lang_detections,
+                "detected_language_methods": lang_methods,
                 "detected_language_code": detected_lang,
                 "processing_time_ms": elapsed,
                 "image_metadata": sanitize_for_json(metadata, preserve_datetime=False),

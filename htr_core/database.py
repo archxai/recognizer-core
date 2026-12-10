@@ -417,8 +417,20 @@ class AsyncArchXAIDatabaseHandler:
             logger.error(f"Failed to save HTR results: {e}")
             raise HTRDatabaseError(f"Failed to save HTR results: {e}") from e
 
-    async def save_detected_languages(self, text_id: int, detections: Dict[str, float],
-                                      detection_method: str = "fasttext") -> None:
+    async def save_detected_languages(
+        self,
+        text_id: int,
+        detections: Dict[str, float],
+        detection_method: str = "fasttext",
+        detection_methods: Optional[Dict[str, str]] = None,
+    ) -> None:
+        """
+        Save language detections with per-language engine attribution.
+
+        detection_methods optionally maps lang_code -> engine:
+          "fasttext" | "py3langid" | "fasttext+py3langid" (both engines agreed).
+        Languages missing from the map fall back to detection_method.
+        """
         if not self.pool or not detections:
             return
         try:
@@ -435,11 +447,13 @@ class AsyncArchXAIDatabaseHandler:
                     sorted_detections = sorted(detections.items(), key=lambda x: x[1], reverse=True)
                     
                     for rank, (lang_code, confidence) in enumerate(sorted_detections):
+                        method = (detection_methods or {}).get(lang_code) or detection_method
                         await conn.execute(
                             'INSERT INTO "Text_Language_Detections" ("text_id", "lang_code", "confidence", "rank", "detection_method") VALUES ($1, $2, $3, $4, $5)',
-                            text_id, lang_code, max(0.0, min(1.0, float(confidence))), rank, detection_method
+                            text_id, lang_code, max(0.0, min(1.0, float(confidence))), rank, method[:50]
                         )
-                    logger.debug(f"Saved {len(detections)} language detections for text {text_id}")
+                    logger.debug(f"Saved {len(detections)} language detections for text {text_id} "
+                                 f"(methods: {sorted(set((detection_methods or {}).values()) or {detection_method})})")
         except Exception as e:
             logger.error(f"Failed to save detected languages: {e}")
 
