@@ -1,4 +1,4 @@
-# htr_core/service.py
+# recognizer_core/service.py
 """
 HTR Service - Pipeline Orchestrator
 ====================================
@@ -28,7 +28,7 @@ from .config import (CYRILLIC_OPTIONAL, INFERENCE_MODES, TMP_DIR, cyrillic_suppo
                      engine_mode, get_language_config)
 from .database import AsyncArchXAIDatabaseHandler
 from .engine import EngineRegistry, build_page_result
-from .exceptions import HTRCoreError
+from .exceptions import RecognizerCoreError
 from .image_metadata import extract_metadata_from_bytes, sanitize_for_json
 from .models import PageResult
 from .storage import MinIOStorageHandler
@@ -269,7 +269,7 @@ class HTRService:
                 raise ValueError(f"Unsupported image input type: {type(image_input)}")
             img = Image.open(io.BytesIO(original_bytes)).convert("RGB")
 
-            # Hash of the stored (JPEG q95) image: unchanged from earlier htr-core
+            # Hash of the stored (JPEG q95) image: unchanged from earlier recognizer-core
             # versions so that existing database entries are still found.
             buffer = io.BytesIO()
             img.save(buffer, format='JPEG', quality=95)
@@ -327,7 +327,7 @@ class HTRService:
                 doc_type=doc_type,
                 storage_key=storage_key,
                 file_hash=file_hash,
-                archive_origin='htr-core',
+                archive_origin='recognizer-core',
                 collection_type=doc_type,
                 metadata=sanitize_for_json(metadata, preserve_datetime=True) or {},
                 force_new_picture=alternative,
@@ -410,4 +410,4 @@ class HTRService:
             logger.exception(f"HTR processing failed: {e}")
             if doc_id is not None:
                 await self.db.update_status(doc_id, "Failed", "HTR_Inference", error=str(e)[:10000])
-            raise HTRCoreError(f"HTR processing failed: {e}") from e
+            raise RecognizerCoreError(f"HTR processing failed: {e}") from e

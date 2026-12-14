@@ -1,5 +1,5 @@
 [project]
-name = "htr-core"
+name = "recognizer-core"
 version = "0.5.0"
 description = "ArchXAI Handwritten Text Recognition service (API, CLI, database and storage integration) built on the nafrec HTR pipeline"
 readme = "readme.md"
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["htr_core"]
+packages = ["recognizer_core"]
 
 [project.optional-dependencies]
 # Choose one, matching nafrec's extras (see the nafrec README)

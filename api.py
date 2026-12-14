@@ -19,9 +19,9 @@ from pydantic import BaseModel, ConfigDict
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from htr_core.config import (CYRILLIC_OPTIONAL, INFERENCE_MODES, LANGUAGE_MAP, SHARED_MODELS,
+from recognizer_core.config import (CYRILLIC_OPTIONAL, INFERENCE_MODES, LANGUAGE_MAP, SHARED_MODELS,
                              _load_languages, cyrillic_support, detector_for, primary_model)
-from htr_core.service import HTRService
+from recognizer_core.service import HTRService
 
 # =============================================================================
 # LOAD LANGUAGES AT IMPORT TIME (before FastAPI starts)
@@ -106,7 +106,7 @@ class HTRProcessResponse(BaseModel):
 class HealthResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
     status: str
-    service: str = "htr-api"
+    service: str = "recognizer-api"
     version: str = "1.0.0"
     languages: List[str]
     db_available: bool
@@ -243,7 +243,7 @@ async def health_check():
     
     return HealthResponse(
         status="healthy",
-        service="htr-api",
+        service="recognizer-api",
         version="1.0.0",
         languages=AVAILABLE_LANGUAGES,
         db_available=db_available,

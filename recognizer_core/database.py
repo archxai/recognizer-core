@@ -1,4 +1,4 @@
-# htr_core/database.py
+# recognizer_core/database.py
 """
 Async PostgreSQL handler for ArchXAI HTR data persistence.
 """

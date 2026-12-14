@@ -1,6 +1,6 @@
-# htr-core/docker-compose.gpu.yaml
+# recognizer-core/docker-compose.gpu.yaml
 services:
-  htr-api:
+  recognizer-api:
     deploy:
       resources:
         reservations:
@@ -9,7 +9,7 @@ services:
               count: all
               capabilities: [gpu]
 
-  htr-cli:
+  recognizer-cli:
     deploy:
       resources:
         reservations:

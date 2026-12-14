@@ -131,7 +131,7 @@ Edit `theme_config.json` and start the UI again to see changes.
 Run the UI as a Docker container from the project root:
 
 ```bash
-docker compose up --build -d htr-ui
+docker compose up --build -d recognizer-ui
 ```
 
 Access at `http://localhost:7860`
@@ -139,7 +139,7 @@ Access at `http://localhost:7860`
 OR
 
 ## Setup manually
-Activate the projects shared virtual environment from project root (/htr-core):
+Activate the projects shared virtual environment from project root (/recognizer-core):
 ```bash
 source venv/bin/activate
 ```
@@ -159,7 +159,7 @@ pip install gradio requests
 Start the backend API first. Then run the UI from the `UI` folder:
 
 ```bash
-cd /htr-core/UI
+cd /recognizer-core/UI
 python ui.py
 ```
 

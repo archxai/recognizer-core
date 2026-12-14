@@ -1,4 +1,4 @@
-# htr_core/models.py
+# recognizer_core/models.py
 """Result models for one processed page (built from nafrec output, see engine.py)."""
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ class LineResult(BaseModel):
 
 
 class PageResult(BaseModel):
-    """Everything htr-core keeps from one nafrec run."""
+    """Everything recognizer-core keeps from one nafrec run."""
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     lines: List[LineResult] = []

@@ -1,4 +1,4 @@
-# ArchXAI HTR Core - Technical Documentation
+# ArchXAI Recognizer Core - Technical Documentation
 
 ## Table of Contents
 
@@ -34,7 +34,7 @@
 HTR API (FastAPI: /process, /languages, /health)          CLI (cli.py)
                      │                                         │
                      ▼                                         ▼
-             HTRService (htr_core/service.py)
+             HTRService (recognizer_core/service.py)
    ├── image metadata (EXIF, format, ...)  ──────────────► Pictures_Metadata
    ├── image-enhance service (preprocessing)
    ├── EngineRegistry ─► NafrecEngine (one per language + mode)
@@ -120,7 +120,7 @@ The build argument `NAFREC_EXTRA` selects nafrec's ONNX Runtime backend: `gpu` (
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130   # or cpu
 pip install -e ".[gpu]"        # or .[cpu]
-cp htr_core/.env.example htr_core/.env   # adjust DB / storage hosts
+cp recognizer_core/.env.example recognizer_core/.env   # adjust DB / storage hosts
 python api.py
 ```
 
@@ -232,7 +232,7 @@ python cli.py <image-or-folder> [--lang finnish] [--mode Balanced] [--cyrillic] 
              [--doc-type Historical_Manuscript] [--rerun] [--alternative]
 
 # In Docker
-docker compose --profile batch run --rm htr-cli
+docker compose --profile batch run --rm recognizer-cli
 ```
 
 ---
@@ -241,7 +241,7 @@ docker compose --profile batch run --rm htr-cli
 
 | db-core table / column | Source |
 |------------------------|--------|
-| `Pictures_Metadata.*` | Original image file (htr-core): size, dimensions, MIME type, filename, EXIF (make, model, DateTimeOriginal/DateTime, software, orientation, resolution), colour mode, bit depth, alpha, compression type, JPEG quality (estimated from the quantization tables), preprocessing info, raw EXIF |
+| `Pictures_Metadata.*` | Original image file (recognizer-core): size, dimensions, MIME type, filename, EXIF (make, model, DateTimeOriginal/DateTime, software, orientation, resolution), colour mode, bit depth, alpha, compression type, JPEG quality (estimated from the quantization tables), preprocessing info, raw EXIF |
 | `Texts.original_raw_text`, `raw_text_sha256` | nafrec lines in reading order |
 | `Texts.confidence_score` | Mean recognition confidence of the stored lines |
 | `Texts.model_version` | Recognition model(s) nafrec actually used on the page |
@@ -275,14 +275,14 @@ Multiple GPUs are used automatically (one model worker each); restrict with `NAF
 |---------|----------|
 | First request is slow | Engine startup: models load in the nafrec workers. Later requests reuse the engine |
 | Out of GPU memory | Lower `HTR_MAX_ENGINES`, use fp16 options, or use fewer language/mode combinations |
-| `A model worker process died` | See the traceback above it in the `htr-api` log; the engine restarts on the next request |
+| `A model worker process died` | See the traceback above it in the `recognizer-api` log; the engine restarts on the next request |
 | Language missing from `/languages` | The profile is invalid; see the error in the log |
 | Workers fail to start in Docker | Increase `shm_size` in `docker-compose.yaml` |
-| `ProxyError` / `Unable to connect to proxy` for `htr-api`, `data-retriever` etc. | The host's Docker client passes an HTTP proxy into the containers. Internal service names are exempted with `NO_PROXY` in `docker-compose.yaml`; add any other internal host to `NO_PROXY` in the shell before `docker compose up` |
+| `ProxyError` / `Unable to connect to proxy` for `recognizer-api`, `data-retriever` etc. | The host's Docker client passes an HTTP proxy into the containers. Internal service names are exempted with `NO_PROXY` in `docker-compose.yaml`; add any other internal host to `NO_PROXY` in the shell before `docker compose up` |
 
 ```bash
-docker compose logs -f htr-api
-docker compose exec htr-api python -c "import onnxruntime as ort; print(ort.get_available_providers())"
+docker compose logs -f recognizer-api
+docker compose exec recognizer-api python -c "import onnxruntime as ort; print(ort.get_available_providers())"
 ```
 
 ---
@@ -290,7 +290,7 @@ docker compose exec htr-api python -c "import onnxruntime as ort; print(ort.get_
 ## Project Structure
 
 ```
-htr-core/
+recognizer-core/
 ├── api.py                  # FastAPI server
 ├── cli.py                  # Command-line interface
 ├── languages.json          # Language profiles (models for nafrec)
@@ -298,7 +298,7 @@ htr-core/
 ├── docker-compose.yaml / docker-compose.gpu.yaml / dockerfile
 ├── pyproject.toml
 ├── tests/                  # pytest (database tests need HTR_TEST_DB=1)
-├── htr_core/
+├── recognizer_core/
 │   ├── service.py          # Pipeline orchestrator
 │   ├── engine.py           # nafrec engines, options, nafrec page -> results
 │   ├── model_resolver.py   # Hugging Face repo ids -> local model paths

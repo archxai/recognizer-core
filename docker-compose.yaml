@@ -1,16 +1,16 @@
 # Internal ArchXAI services are reached directly, never through an HTTP proxy.
 # If the host's Docker client has a proxy configured (~/.docker/config.json),
 # Docker sets HTTP_PROXY/http_proxy in the containers, and Python's HTTP
-# libraries would send even http://htr-api:8081 to the proxy, which can't
+# libraries would send even http://recognizer-api:8081 to the proxy, which can't
 # resolve Docker service names. External downloads (Hugging Face) still use
 # the proxy. NO_PROXY from the shell running docker compose is appended.
-x-no-proxy: &no-proxy "htr-api,htr-ui,postgres-archxai,minio-archxai,langdetect-archxai,image-enhance-archxai,metadata-archxai,data-retriever,data_retriever,localhost,127.0.0.1,${NO_PROXY:-}"
+x-no-proxy: &no-proxy "recognizer-api,recognizer-ui,postgres-archxai,minio-archxai,langdetect-archxai,image-enhance-archxai,metadata-archxai,data-retriever,data_retriever,localhost,127.0.0.1,${NO_PROXY:-}"
 
 services:
 
-  htr-api:
-    image: archxai/htr-core:latest
-    container_name: htr-api
+  recognizer-api:
+    image: archxai/recognizer-core:latest
+    container_name: recognizer-api
 
     build:
       context: .
@@ -22,7 +22,7 @@ services:
       - "8081:8081"
 
     env_file:
-      - ./htr_core/.env
+      - ./recognizer_core/.env
 
     environment:
       HF_HOME: ${HF_HOME:-/root/.cache/huggingface}
@@ -46,9 +46,9 @@ services:
       - api.py
 
 
-  htr-ui:
-    image: archxai/htr-core:latest
-    container_name: htr-ui
+  recognizer-ui:
+    image: archxai/recognizer-core:latest
+    container_name: recognizer-ui
 
     build:
       context: .
@@ -60,7 +60,7 @@ services:
       - "7860:7860"
 
     environment:
-      API_BASE_URL: http://htr-api:8081
+      API_BASE_URL: http://recognizer-api:8081
       NO_PROXY: *no-proxy
       no_proxy: *no-proxy
 
@@ -71,7 +71,7 @@ services:
       - archxai-internal
 
     depends_on:
-      - htr-api
+      - recognizer-api
 
     command:
       - python
@@ -80,9 +80,9 @@ services:
       - UI/ui.py
 
 
-  htr-cli:
-    image: archxai/htr-core:latest
-    container_name: htr-cli-batch
+  recognizer-cli:
+    image: archxai/recognizer-core:latest
+    container_name: recognizer-cli-batch
 
     build:
       context: .
@@ -91,7 +91,7 @@ services:
         NAFREC_EXTRA: ${NAFREC_EXTRA:-gpu}
 
     env_file:
-      - ./htr_core/.env
+      - ./recognizer_core/.env
 
     environment:
       HF_HOME: ${HF_HOME:-/root/.cache/huggingface}

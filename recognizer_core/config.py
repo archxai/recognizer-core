@@ -1,10 +1,10 @@
-# htr_core/config.py
+# recognizer_core/config.py
 """
-Configuration for htr-core.
+Configuration for recognizer-core.
 
 All inference is done by nafrec (https://github.com/Kansallisarkisto-AI/nafrec).
 This module only describes *which* models nafrec should use for each language
-profile and how the htr-core inference modes map to nafrec options.
+profile and how the recognizer-core inference modes map to nafrec options.
 
 languages.json format
 ---------------------
@@ -38,14 +38,14 @@ import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-logger = logging.getLogger("htr_core.config")
+logger = logging.getLogger("recognizer_core.config")
 
 # =============================================================================
 # Inference modes
 # =============================================================================
 
-# htr-core inference mode -> RF-DETR detection confidence threshold
-# (nafrec option `confidence_threshold`). These are the values htr-core used
+# recognizer-core inference mode -> RF-DETR detection confidence threshold
+# (nafrec option `confidence_threshold`). These are the values recognizer-core used
 # before nafrec; nafrec's own default (0.15) equals "Balanced".
 MODE_CONFIDENCE_THRESHOLDS: Dict[str, float] = {
     "Fast": 0.18,
@@ -208,7 +208,7 @@ def _normalize_language(lang: str, config: Any) -> Optional[Dict[str, Any]]:
         return None
     nafrec_detector = (config.get("nafrec_options") or {}).get("detector")
     if nafrec_detector is not None and nafrec_detector not in DETECTORS:
-        logger.error("languages.json: %r: nafrec_options.detector %r is not supported by htr-core "
+        logger.error("languages.json: %r: nafrec_options.detector %r is not supported by recognizer-core "
                      "(use %s), skipped", lang, nafrec_detector, " or ".join(DETECTORS))
         return None
 

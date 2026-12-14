@@ -1,4 +1,4 @@
-# htr_core/model_resolver.py
+# recognizer_core/model_resolver.py
 """
 Resolve the models named in languages.json to local paths for nafrec.
 

@@ -1,4 +1,4 @@
-# htr_core/engine.py
+# recognizer_core/engine.py
 """
 nafrec integration.
 
@@ -397,7 +397,7 @@ def build_page_result(result: Optional[Tuple[Dict[str, Any], Any]], *,
     """
     Convert nafrec's (page, xml_input) into a PageResult. `result` None means
     that nafrec found nothing to transcribe. Lines without text are left out
-    (as htr-core did before); regions that end up without lines are left out too.
+    (as recognizer-core did before); regions that end up without lines are left out too.
     """
     args = getattr(engine, "args", {}) or {}
     details: Dict[str, Any] = {

@@ -8,14 +8,14 @@ import asyncio
 import os
 from pathlib import Path
 
-from htr_core.config import LANGUAGE_MAP
-from htr_core.service import HTRService
+from recognizer_core.config import LANGUAGE_MAP
+from recognizer_core.service import HTRService
 
 
 async def run(args):
     """Run HTR processing for all input files."""
     if args.device:
-        # nafrec engines read the device from the environment (see htr_core.config)
+        # nafrec engines read the device from the environment (see recognizer_core.config)
         os.environ["ARCHXAI_DEVICE"] = args.device
     service = HTRService()
     await service.start()

@@ -29,7 +29,7 @@ LOGO_PATH = BASE_DIR / "logo.png"
 
 # Load API base URL from environment
 # Defaults are set for Docker networking - use service names, not localhost
-API_BASE_URL = os.getenv("API_BASE_URL", "http://htr-api:8081")
+API_BASE_URL = os.getenv("API_BASE_URL", "http://recognizer-api:8081")
 IMAGES_API_URL = os.getenv("IMAGES_API_URL", "http://data-retriever:8000")
 PROCESS_URL = f"{API_BASE_URL}/process"
 LANGUAGES_URL = f"{API_BASE_URL}/languages"

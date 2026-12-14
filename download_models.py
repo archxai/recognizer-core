@@ -3,7 +3,7 @@
 Pre-download every model named in languages.json into the Hugging Face cache
 (run at Docker build time so that the container works offline).
 
-Standalone on purpose: it runs before htr-core and nafrec are installed.
+Standalone on purpose: it runs before recognizer-core and nafrec are installed.
 Local paths in languages.json are skipped.
 """
 import json
@@ -13,7 +13,7 @@ from huggingface_hub import hf_hub_download, snapshot_download
 
 MODEL_FIELDS = ("recognition_model", "processor", "cyrillic_recognition_model",
                 "cyrillic_processor", "ppocr_model")
-# Keep in sync with htr_core/config.py DEFAULT_SHARED_MODELS
+# Keep in sync with recognizer_core/config.py DEFAULT_SHARED_MODELS
 DEFAULT_SHARED = {
     "detector": "rfdetr",
     "detection_model": "Kansallisarkisto/rfdetr-textline-textregion-detection-2xl",

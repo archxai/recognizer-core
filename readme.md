@@ -1,4 +1,4 @@
-# ArchXAI HTR-Core
+# ArchXAI Recognizer-Core
 
 Handwritten Text Recognition (HTR) for historical documents. Transcribes images of handwritten text into digital text using the [nafrec](https://github.com/Kansallisarkisto-AI/nafrec) HTR pipeline (RF-DETR detection, latin/cyrillic script classification, TrOCR / PP-OCRv6 recognition).
 
@@ -17,18 +17,18 @@ cd ../db-core
 docker compose up -d
 ```
 
-### 2. Build & Run HTR-Core
+### 2. Build & Run Recognizer-Core
 
 **CPU Version (slower, no GPU needed):**
 ```bash
-cd ../htr-core
+cd ../recognizer-core
 NAFREC_EXTRA=cpu docker compose build
 docker compose up -d
 ```
 
 **GPU Version (faster, requires NVIDIA GPU):**
 ```bash
-cd ../htr-core
+cd ../recognizer-core
 docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml build
 docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml up -d
 ```
@@ -70,7 +70,7 @@ If you want to access the service via a domain name (e.g., `https://htr.example.
 
 ### 1. Update Gradio Configuration
 
-Edit `htr-core/UI/ui.py` and add `root_path="/htr"` to the `demo.launch()` call:
+Edit `recognizer-core/UI/ui.py` and add `root_path="/htr"` to the `demo.launch()` call:
 
 ```python
 demo.launch(
@@ -119,9 +119,9 @@ SSLCertificateKeyFile /etc/letsencrypt/live/example.com/privkey.pem
 
 ```bash
 # Rebuild and restart the UI container to pick up the root_path change
-cd ../htr-core
-docker compose build htr-ui
-docker compose up -d htr-ui
+cd ../recognizer-core
+docker compose build recognizer-ui
+docker compose up -d recognizer-ui
 ```
 
 ### 4. Access via Domain
@@ -148,14 +148,14 @@ docker compose down -v
 # Check if db-core is running
 cd ../db-core && docker compose ps
 
-# View htr-api logs
-docker compose logs htr-api
+# View recognizer-api logs
+docker compose logs recognizer-api
 ```
 
 **GPU not working:**
 ```bash
 # Verify GPU is available
-docker compose -f docker-compose.gpu.yaml exec htr-api nvidia-smi
+docker compose -f docker-compose.gpu.yaml exec recognizer-api nvidia-smi
 ```
 
 **Slow processing:**
@@ -164,7 +164,7 @@ Use the GPU version for faster transcription.
 **Images not showing when using domain:**
 - Ensure `root_path="/htr"` is set in `ui.py`
 - Ensure Apache proxy path matches (`/htr/` in both ProxyPass and root_path)
-- Restart the htr-ui container after making changes
+- Restart the recognizer-ui container after making changes
 
 ## Requirements
 

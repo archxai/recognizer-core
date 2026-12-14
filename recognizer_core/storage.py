@@ -13,7 +13,7 @@ from PIL import Image
 # Load environment variables FIRST, before any defaults are read
 load_dotenv()
 
-logger = logging.getLogger("htr_core.storage")
+logger = logging.getLogger("recognizer_core.storage")
 
 
 class MinIOStorageHandler:

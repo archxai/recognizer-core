@@ -129,4 +129,4 @@ docker compose up -d
 curl http://localhost:8081/languages
 ```
 
-Invalid profiles are skipped with an error message in the `htr-api` log. Model loading errors appear in the log on the first request to the profile.
+Invalid profiles are skipped with an error message in the `recognizer-api` log. Model loading errors appear in the log on the first request to the profile.

@@ -1,4 +1,4 @@
-# htr_core/image_metadata.py
+# recognizer_core/image_metadata.py
 """
 Image file metadata for db-core's Pictures_Metadata table.
 
@@ -30,7 +30,7 @@ MIME_TYPES = {
     'JPEG2000': 'image/jp2',
 }
 
-# Bits per pixel by PIL mode (same convention htr-core used before)
+# Bits per pixel by PIL mode (same convention recognizer-core used before)
 MODE_BIT_DEPTH = {
     '1': 1, 'L': 8, 'LA': 16, 'P': 8, 'PA': 16,
     'RGB': 24, 'RGBX': 32, 'RGBA': 32, 'CMYK': 32,

@@ -1,4 +1,4 @@
-# htr_core/visualization.py
+# recognizer_core/visualization.py
 """The "boxed" image: detected regions (green) and lines (orange) over the page."""
 from __future__ import annotations
 

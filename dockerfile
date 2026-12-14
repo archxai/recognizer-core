@@ -1,5 +1,5 @@
 # ==============================================================================
-# ArchXAI HTR-Core Dockerfile
+# ArchXAI Recognizer-Core Dockerfile
 # ==============================================================================
 # Inference runs in nafrec (RF-DETR / Paddle detection, script classification,
 # TrOCR / PP-OCRv6 recognition). NAFREC_EXTRA selects nafrec's onnxruntime
