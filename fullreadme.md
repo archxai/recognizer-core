@@ -108,9 +108,27 @@ docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml build
 docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml up -d
 
 # CPU only (the GPU image also works without a GPU)
+
+# Linux, macOS, WSL:
 NAFREC_EXTRA=cpu docker compose build
 docker compose up -d
 ```
+
+```powershell
+# Windows PowerShell (the variable stays set for this terminal session)
+$env:NAFREC_EXTRA = "cpu"
+docker compose build
+docker compose up -d
+```
+
+```bat
+rem Windows Command Prompt
+set "NAFREC_EXTRA=cpu"
+docker compose build
+docker compose up -d
+```
+
+Cross-platform alternative: add the line `NAFREC_EXTRA=cpu` to a `.env` file next to `docker-compose.yaml` and run `docker compose build` — Compose reads it on every OS.
 
 The build argument `NAFREC_EXTRA` selects nafrec's ONNX Runtime backend: `gpu` (CUDA 13, default), `gpu-cu12`, `gpu-optimum`, `cpu` or `cpu-openvino`. All models in `languages.json` are downloaded into the image at build time.
 

@@ -20,11 +20,33 @@ docker compose up -d
 ### 2. Build & Run Recognizer-Core
 
 **CPU Version (slower, no GPU needed):**
+
+Linux, macOS and WSL:
 ```bash
 cd ../recognizer-core
 NAFREC_EXTRA=cpu docker compose build
 docker compose up -d
 ```
+
+Windows PowerShell (the variable stays set for this terminal session):
+```powershell
+cd ..\recognizer-core
+$env:NAFREC_EXTRA = "cpu"
+docker compose build
+docker compose up -d
+```
+
+Windows Command Prompt:
+```bat
+cd ..\recognizer-core
+set "NAFREC_EXTRA=cpu"
+docker compose build
+docker compose up -d
+```
+
+> **Cross-platform alternative (all OSes):** instead of setting the variable in the shell, add the line `NAFREC_EXTRA=cpu` to a `.env` file next to `docker-compose.yaml`. Compose picks it up automatically, and it also applies when you open a new terminal. Remove the line (or run `Remove-Item Env:NAFREC_EXTRA` in PowerShell) to switch back to the GPU build.
+
+> **Note:** the default `gpu` image also runs on machines without an NVIDIA GPU — nafrec falls back to CPU. On Windows you can therefore also simply run `docker compose build` without setting anything; the `cpu` extra mainly produces a smaller image without the CUDA packages.
 
 **GPU Version (faster, requires NVIDIA GPU):**
 ```bash
@@ -63,6 +85,8 @@ curl -X POST 'http://localhost:8081/process?lang=finnish' \
 # List available languages
 curl http://localhost:8081/languages
 ```
+
+> **Windows:** the examples use bash quoting. In Windows PowerShell, `curl` is an alias for `Invoke-WebRequest`, so use `curl.exe` with double quotes: `curl.exe -X POST "http://localhost:8081/process?lang=finnish" -F "file=@my_document.jpg"`, or run the commands from WSL.
 
 ## Running Behind a Reverse Proxy (Domain Name)
 

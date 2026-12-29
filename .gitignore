@@ -8,4 +8,5 @@ core.workspace*
 htr_models/*
 results/*
 cyrillic_models/*
+.env
 /UI/content/accessibility_statement.md
